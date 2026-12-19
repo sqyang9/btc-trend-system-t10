@@ -1,0 +1,15 @@
+{
+  "data": [
+    {
+      "instId": "BTC-USDT-SWAP",
+      "ctType": "linear",
+      "ctValCcy": "BTC",
+      "settleCcy": "USDT",
+      "state": "live",
+      "ctVal": "0.01",
+      "lotSz": "0.01",
+      "minSz": "0.01",
+      "tickSz": "0.1"
+    }
+  ]
+}
