@@ -2,7 +2,7 @@
 Full frozen history retained to preserve stateful Core and ungated mother eligibility.
 """
 from pathlib import Path
-import sys,json,hashlib,datetime
+import time,sys,json,hashlib,datetime
 import pandas as pd
 from .common import ROOT,atomic,sha,iso,VARIANT,REVISION
 sys.path[:0]=[str(ROOT),str(ROOT/'dashboard'),str(ROOT/'live_operating_layer')]
@@ -45,7 +45,7 @@ def features(d5,d4,with_mothers=True):
 def load(data_dir,now=None):
  from runtime_v2.data_quality import inspect_bars,complete_resample
  now=pd.Timestamp.now(tz='UTC') if now is None else pd.Timestamp(now);path=Path(data_dir)/'btc_usdt_swap_5m.csv';d5=pd.read_csv(path);d5.timestamp=pd.to_datetime(d5.timestamp,utc=True)
- d5=d5[d5.timestamp+pd.Timedelta(minutes=5)<=now].reset_index(drop=True);quality=inspect_bars(d5,5,now=now,minimum_days=180)
+ d5=d5[d5.timestamp+pd.Timedelta(minutes=5)<=now].reset_index(drop=True);quality=inspect_bars(d5,5,now=now,window_days=None,minimum_days=180)
  if not quality['valid']:raise RuntimeError('confirmed data gate: '+','.join(quality['reasons']))
  d4=complete_resample(d5,'4h',now=now)
  if d4.empty or d4.timestamp.iloc[-1]+pd.Timedelta(hours=4)<now.floor('4h'):raise RuntimeError('latest complete4h missing')
@@ -64,6 +64,7 @@ def position_entry(pos):
  if qty<=POSITION_DUST or not meta.get('entry_time') or meta.get('entry_price') is None or meta.get('entry_atr') is None or meta.get('initial_stop') is None:return 0.,{}
  return qty,meta
 def produce(data_dir,state_dir,now=None,force=False):
+ started=time.monotonic()
  now=pd.Timestamp.now(tz='UTC') if now is None else pd.Timestamp(now);d5,d4,quality,path=load(data_dir,now);s=Path(state_dir);out=s/'signal.json';close=d4.timestamp.iloc[-1]+pd.Timedelta(hours=4)
  positions=json.loads((s/'positions_snapshot.json').read_text()) if (s/'positions_snapshot.json').exists() else {}
  cached=json.loads(out.read_text()) if out.exists() else None
@@ -71,9 +72,10 @@ def produce(data_dir,state_dir,now=None,force=False):
  # candles preserves the cache; corrections to any completed input invalidate it.
  completed=d5[d5.timestamp<close]
  feature_sha=feature_fingerprint(d5,close)
+ floors={k:json.loads(positions.get(k,{}).get('metadata','{}')).get('confirmed_stop') for k in ('S1','S2')}
  origins={k:json.loads(positions.get(k,{}).get('metadata','{}')).get('origin_cid') for k in ('S1','S2')}
- if not force and cached and cached.get("revision")==REVISION and cached.get("variant")==VARIANT and cached['signal_at']==str(close) and cached.get('position_origins')==origins and cached.get('feature_input_sha256')==feature_sha:
-  cached.update(generated_at_utc=iso(),data_close_at=str(d5.timestamp.iloc[-1]+pd.Timedelta(minutes=5)),data_sha256=sha(path),quality=quality);atomic(out,cached);return cached
+ if not force and cached and cached.get("revision")==REVISION and cached.get("variant")==VARIANT and cached['signal_at']==str(close) and cached.get('confirmed_stops',dict.fromkeys(floors))==floors and cached.get('position_origins')==origins and cached.get('feature_input_sha256')==feature_sha:
+  cached.update(compute_seconds=time.monotonic()-started,cache_hit=True,generated_at_utc=iso(),data_close_at=str(d5.timestamp.iloc[-1]+pd.Timedelta(minutes=5)),data_sha256=sha(path),quality=quality);atomic(out,cached);return cached
  f=features(d5,d4);last=f['trace'].iloc[-1];latest=d4.timestamp.iloc[-1];result={'variant':VARIANT,'revision':REVISION,'signal_at':str(close),'generated_at_utc':iso(),'data_close_at':str(d5.timestamp.iloc[-1]+pd.Timedelta(minutes=5)),'data_sha256':sha(path),'quality':quality,'core_target':float(last.core_target),'phase_multiplier':float(last.s1_phase_multiplier),'position_origins':origins,'feature_input_sha256':feature_sha,'sleeves':{},'parameter_sha256':hashlib.sha256(json.dumps(parameters(),sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()}
  from v85_backtest_engine_v2 import PositionManager,Direction
  for leg,e in f['engines'].items():
@@ -85,6 +87,7 @@ def produce(data_dir,state_dir,now=None,force=False):
    entry=pd.Timestamp(meta['entry_time']);anchor=float(meta['entry_price']);entry_index=int(hist.index.searchsorted(entry.floor('4h')))
    if entry.floor('4h') in hist.index:
     eligible=d5[(d5.timestamp>=entry)&(d5.timestamp<entry.floor('4h')+pd.Timedelta(hours=4))];hist=hist.copy();hist.loc[entry.floor('4h'),'high']=max(anchor,float(eligible.high.max()) if len(eligible) else anchor)
-   pm=PositionManager(e.p);pm.open_position(Direction.LONG,anchor,qty,float(meta['entry_atr']),entry,entry.floor('4h'));pm.position.stop_loss_price=float(meta['initial_stop']);e.open_trade_meta={'entry_index':entry_index};e._update_stop_from_completed_history(pm,hist);trailing=float(pm.position.stop_loss_price)
+   pm=PositionManager(e.p);pm.open_position(Direction.LONG,anchor,qty,float(meta['entry_atr']),entry,entry.floor('4h'));pm.position.stop_loss_price=float(meta['initial_stop']);e.open_trade_meta={'entry_index':entry_index};e._update_stop_from_completed_history(pm,hist);trailing=max(float(pm.position.stop_loss_price),float(floors.get(leg) or 0.))
   result['sleeves'][leg]={'entry_candidate':cand,'mother_flat':bool(f['mother_flat'][leg]),'atr_scale':float(last['atr_'+leg.lower()]),'initial_stop':stop,'trailing_stop':trailing,'entry_atr':float(row['atr']),'signal_bar_open':str(latest)}
+ result.update(confirmed_stops=floors,compute_seconds=time.monotonic()-started,cache_hit=False,generated_at_utc=iso())
  atomic(out,result);return result

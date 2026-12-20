@@ -5,7 +5,8 @@ from .common import utc,iso,atomic
 def measure(state,source_sha,now=None):
  now=utc() if now is None else now;p=Path(state)/'observations.jsonl';rows=[]
  if p.exists():
-  for line in p.read_text().splitlines():
+  from .retention import recent_lines
+  for line in recent_lines(p):
    x=json.loads(line);t=datetime.datetime.fromisoformat(x['at'])
    if 0<=(now-t).total_seconds()<=86490:rows.append((t,x))
  if not rows:raise RuntimeError('no actual server observations;24h not verified')

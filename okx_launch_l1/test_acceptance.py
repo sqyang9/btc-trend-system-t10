@@ -14,8 +14,13 @@ class CycleTests(Base):
  def signal(self,core=1.,candidate=False):
   now=utc();floor=now.replace(hour=now.hour//4*4,minute=0,second=0,microsecond=0)
   return {'variant':VARIANT,'revision':REVISION,'signal_at':str(floor),'generated_at_utc':iso(),'data_close_at':iso(),'quality':{'valid':True},'core_target':core,'phase_multiplier':1.,'parameter_sha256':hashlib.sha256(json.dumps(parameters(),sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest(),'position_origins':{k:json.loads(self.s.position(k)['metadata']).get('origin_cid') for k in ('S1','S2')},'sleeves':{k:{'entry_candidate':candidate,'atr_scale':.5,'initial_stop':70000.,'trailing_stop':None,'entry_atr':1000.,'signal_bar_open':str(floor-datetime.timedelta(hours=4))} for k in ('S1','S2')}}
+ def near_close(self):
+  sig=self.signal()
+  t=datetime.datetime.fromisoformat(sig['signal_at'])+datetime.timedelta(seconds=30)
+  sig['generated_at_utc']=sig['data_close_at']=str(t)
+  with patch('okx_launch_l1.engine.utc',return_value=t):return self.e.cycle(sig)
  def test_actual_equity_cycle_repeat_no_orders(self):
-  self.api.equity=900.;r=self.e.cycle(self.signal());self.assertIsNone(r['error']);self.assertAlmostEqual(self.s.position('Core')['qty'],.0112);n=len(self.api.orders);self.e.cycle(self.signal());self.assertEqual(len(self.api.orders),n)
+  self.api.equity=900.;r=self.near_close();self.assertIsNone(r['error']);self.assertAlmostEqual(self.s.position('Core')['qty'],.0112);n=len(self.api.orders);self.e.cycle(self.signal());self.assertEqual(len(self.api.orders),n)
  def test_three_legs_then_repeat_and_native_child(self):
   self.api.equity=900.;sig=self.signal(candidate=True)
   t=datetime.datetime.fromisoformat(sig['signal_at'])+datetime.timedelta(seconds=30);sig['generated_at_utc']=sig['data_close_at']=str(t)
@@ -29,13 +34,13 @@ class CycleTests(Base):
   for row in self.s.active_algos('S2'):self.api.trigger(row['cid'])
   self.e.p.poll();self.assertAlmostEqual(self.s.position('Core')['qty'],core);self.assertEqual(self.s.position('S2')['qty'],0)
  def test_flat_reentry_resizes_with_current_equity(self):
-  self.api.equity=900.;self.e.cycle(self.signal());self.e.submit('Core','sell',self.s.quantity(),'flat',999);self.api.equity=800.
+  self.api.equity=900.;self.near_close();self.e.submit('Core','sell',self.s.quantity(),'flat',999);self.api.equity=800.
   sig=self.signal();sig['signal_at']=str(datetime.datetime.fromisoformat(sig['signal_at'])+datetime.timedelta(hours=24))
   t=datetime.datetime.fromisoformat(sig['signal_at'])+datetime.timedelta(seconds=30);sig['generated_at_utc']=sig['data_close_at']=str(t)
   with patch('okx_launch_l1.engine.utc',return_value=t):r=self.e.cycle(sig)
   self.assertIsNone(r['error']);self.assertFalse(r['risk']['killed']);self.assertAlmostEqual(self.s.position('Core')['qty']*self.api.mark,800.,delta=8.)
  def test_new_cohort_core_one_x_current_balance(self):
-  self.api.equity=600.;self.e.cycle(self.signal());self.assertAlmostEqual(self.s.position('Core')['qty']*self.api.mark,600.,delta=8.)
+  self.api.equity=600.;self.near_close();self.assertAlmostEqual(self.s.position('Core')['qty']*self.api.mark,600.,delta=8.)
  def test_stale_blocks_entry(self):
   sig=self.signal();sig['generated_at_utc']=str(utc()-datetime.timedelta(hours=1));self.e.cycle(sig);self.assertFalse(self.api.orders)
  def test_changed_parameter_identity_kills(self):

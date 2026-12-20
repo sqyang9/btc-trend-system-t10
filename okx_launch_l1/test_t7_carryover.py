@@ -62,12 +62,25 @@ class KillSnapshot(Base):
   self.assertEqual(first, (self.root / 'state' / 'carry_over.json').read_text())
 
 class CarryOverApply(Base):
+ def setUp(self):
+  super().setUp()
+  from .test_acceptance import CycleTests
+  import datetime
+  from unittest.mock import patch
+  self.signal=CycleTests.signal(self)
+  t=datetime.datetime.fromisoformat(self.signal['signal_at'])+datetime.timedelta(seconds=60)
+  self.signal['generated_at_utc']=self.signal['data_close_at']=self.now=t.isoformat()
+  with self.s.db:self.s.set('account_binding','fixture')
+  self.enterContext(patch('okx_launch_l1.carryover.utc',return_value=t))
  def snap(self):
-  return snapshot([leg_row('Core', .001, 80000.),
+  doc=snapshot([leg_row('Core', .001, 80000.),
                    leg_row('S1', .002, 80000., stop=70000.),
                    leg_row('S2', .0015, 80000., stop=71000.)])
+  from .common import REVISION
+  doc['source'].update(kill_at=self.now,account_binding='fixture',revision=REVISION,signal_at=self.signal['signal_at'])
+  return doc
  def test_restores_positions_and_stops(self):
-  summary = apply(self.e, self.snap(), 80000.)
+  summary = apply(self.e, self.snap(), 80000.,self.signal)
   self.assertAlmostEqual(self.s.position('Core')['qty'], .001)
   self.assertAlmostEqual(self.s.position('S1')['qty'], .002)
   self.assertAlmostEqual(self.s.position('S2')['qty'], .0015)
@@ -77,7 +90,7 @@ class CarryOverApply(Base):
   self.assertTrue(self.s.meta('carry_over_applied_at'))
   self.assertEqual(self.s.meta('carry_over_snapshot_sha256'), None)  # apply() without _sha256
  def test_original_entry_anchors_restored(self):
-  apply(self.e, self.snap(), 80000.)
+  apply(self.e, self.snap(), 80000.,self.signal)
   meta = json.loads(self.s.position('S1')['metadata'])
   self.assertEqual(meta['entry_price'], 80000.)
   self.assertEqual(meta['initial_stop'], 70000.)
@@ -85,7 +98,7 @@ class CarryOverApply(Base):
   self.assertEqual(meta['entry_time'], '2026-10-21T12:01:25+00:00')
   self.assertEqual(json.loads(self.s.position('Core')['metadata'])['entry_time'], '2026-10-21T12:01:25+00:00')
  def test_journal_records_required_fields(self):
-  apply(self.e, self.snap(), 80000.)
+  apply(self.e, self.snap(), 80000.,self.signal)
   rows = [dict(r) for r in self.s.db.execute("SELECT payload FROM journal WHERE event='carry_over_leg'")]
   self.assertEqual(len(rows), 3)
   s1 = next(json.loads(r['payload']) for r in rows if json.loads(r['payload'])['leg'] == 'S1')
@@ -101,13 +114,25 @@ class CarryOverApply(Base):
   self.assertIn('note', done[0])
   self.assertGreater(done[0]['orders'], 0)
  def test_second_application_refused(self):
-  apply(self.e, self.snap(), 80000.)
+  apply(self.e, self.snap(), 80000.,self.signal)
   with self.assertRaises(PermissionError):
-   apply(self.e, self.snap(), 80000.)
+   apply(self.e, self.snap(), 80000.,self.signal)
  def test_refuses_killed_cohort(self):
   self.s.kill('test')
   with self.assertRaises(PermissionError):
-   apply(self.e, self.snap(), 80000.)
+   apply(self.e, self.snap(), 80000.,self.signal)
+ def test_stale_duplicate_binding(self):
+  for field,value in [('kill_at','2020-01-01T00:00:00+00:00'),('account_binding','wrong'),('cohort',self.s.meta('cohort'))]:
+   snap=self.snap();snap['source'][field]=value
+   with self.assertRaises(PermissionError):apply(self.e,snap,80000.,self.signal)
+  snap=self.snap();snap['legs'].append(snap['legs'][0])
+  with self.assertRaises(ValueError):apply(self.e,snap,80000.,self.signal)
+  self.assertFalse(self.api.posts)
+ def test_interrupt_claim(self):
+  self.api.timeout_before_accept=True
+  with self.assertRaises(RuntimeError):apply(self.e,self.snap(),80000.,self.signal)
+  self.assertTrue(self.s.meta('carry_over_claim'))
+  with self.assertRaises(PermissionError):apply(self.e,self.snap(),80000.,self.signal)
  def test_invalid_schema_rejected(self):
   tmp = Path(tempfile.mkdtemp()) / 'carry.json'
   tmp.write_text(json.dumps({'schema': 'nope', 'legs': []}))

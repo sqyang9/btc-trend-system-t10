@@ -5,6 +5,8 @@ import requests
 from .common import utc,finite,HOSTS
 class APIError(RuntimeError):
  def __init__(self,code):self.code=str(code);super().__init__('OKX API error '+self.code)
+class AuthorizationFault(APIError):
+ pass
 class ReadUnavailable(APIError):
  """GET read path failed after retries; transient, must not trigger kill/liquidation."""
 # Known-transient OKX business codes worth an immediate retry on idempotent GETs.
@@ -33,6 +35,7 @@ class Client:
   if method=='GET' and path not in PUBLIC|PRIVATE:raise ValueError('read endpoint not allowlisted')
   if method=='POST' and (not self.allow_mutation or path not in MUTATE):raise PermissionError('mutations disabled or endpoint not allowlisted')
   private=method=='POST' or path not in PUBLIC
+  if private and self.real_transport:raise PermissionError('offline review build refuses private transport')
   if private and self.credentials is None:raise ValueError('credentials required for private read/write')
   query=urllib.parse.urlencode(sorted((params or {}).items()));full='/api/v5'+path+('?' +query if query else '')
   data='' if body is None else json.dumps(body,separators=(',',':'),ensure_ascii=False,allow_nan=False);headers={'Content-Type':'application/json'}
@@ -55,6 +58,7 @@ class Client:
     if method=='GET' and attempt+1<attempts:time.sleep(.3*(attempt+1));continue
     if method=='GET':raise ReadUnavailable('GET failed') from None
     raise TimeoutError('mutation outcome unknown; reconcile by durable client ID') from None
+   if res.status_code in (401,403):raise AuthorizationFault('HTTP_'+str(res.status_code))
    if res.status_code!=200:
     if method=='GET' and res.status_code in (429,500,502,503,504) and attempt+1<attempts:time.sleep(.3*(attempt+1));continue
     if method=='POST':raise TimeoutError('mutation HTTP outcome unknown; reconcile')
@@ -64,9 +68,15 @@ class Client:
    if not isinstance(j,dict) or not isinstance(j.get('data'),list):raise (ReadUnavailable('invalid API response') if method=='GET' else TimeoutError('invalid API response; outcome unknown'))
    if str(j.get('code'))!='0':
     code=str(j.get('code','MISSING'))
+    if code in {'50100','50101','50102','50103','50104','50105','50106','50107','50110','50111','50112','50113','50114','50119','50120'}:
+     raise AuthorizationFault(code)
     if method=='GET':
      if code in RETRYABLE_GET_CODES and attempt+1<attempts:time.sleep(.3*(attempt+1));continue
      raise ReadUnavailable(code)
+    # Single-request rejection details may be nested under top-level code 1.
+    if code=='1' and len(j['data'])==1 and isinstance(j['data'][0],dict):
+     detail=j['data'][0].get('sCode')
+     if detail and str(detail)!='0':raise APIError(detail)
     raise APIError(code)
    return j['data']
  def get(self,path,**params):return self.request('GET',path,params)

@@ -58,9 +58,9 @@ class Account:
             self.trade_to(leg,self.qty[leg]-reduction,mark,time,'cap_reduction')
         if self.exposure(mark)>self.cap+1e-7:raise RuntimeError('cap reduction failed')
     def settle_funding(self,rate,mark,time):
-        if not math.isfinite(rate):raise ValueError('unknown funding cannot be zero-filled')
+        if not math.isfinite(rate) or not math.isfinite(mark) or mark<=0:raise ValueError('unknown funding cannot be zero-filled')
         cost=sum(self.qty.values())*mark*rate;self.cash-=cost;self.funding+=cost
-        return {'time':str(time),'rate':rate,'cost':cost}
+        return {'time':str(time),'rate':rate,'mark':mark,'qty':sum(self.qty.values()),'cost':cost}
     def snapshot(self,mark,time):
         equity=self.equity(mark)
         unreal=sum(self.qty[k]*(mark-self.basis[k]) for k in LEGS)
@@ -113,7 +113,7 @@ def replay(bundle,spec,initial=10000.,start=None,extra_fee_bps=0.,risk_policy=Fa
     for r in d5.itertuples(index=False):
         ts=r.timestamp;mark=float(r.open);guard(mark,ts);account.enforce_cap(mark,ts)
         if ts in fund_map and ts not in fund_seen:
-            funding_events.append(account.settle_funding(float(fund_map[ts].rate),mark,ts));fund_seen.add(ts);account.enforce_cap(mark,ts)
+            funding_events.append(account.settle_funding(float(fund_map[ts].rate),float(getattr(fund_map[ts],'mark',mark)),ts));fund_seen.add(ts);account.enforce_cap(mark,ts)
         es=[] if killed else events.get(ts,[])
         # exits before new intents at the same execution timestamp
         for e in sorted(es,key=lambda x:0 if x['kind']=='exit' else 1):
@@ -143,7 +143,7 @@ def replay(bundle,spec,initial=10000.,start=None,extra_fee_bps=0.,risk_policy=Fa
         # Mark and any compulsory deleveraging are observable at 5m close.
         close=float(r.close);time=ts+pd.Timedelta(minutes=5);guard(close,time);account.enforce_cap(close,time)
         if time in fund_map and time not in fund_seen:
-            funding_events.append(account.settle_funding(float(fund_map[time].rate),close,time));fund_seen.add(time);account.enforce_cap(close,time)
+            funding_events.append(account.settle_funding(float(fund_map[time].rate),float(getattr(fund_map[time],'mark',close)),time));fund_seen.add(time);account.enforce_cap(close,time)
         guard(close,time)
         if time.floor('4h')==time:output.append(account.snapshot(close,time-pd.Timedelta(hours=4)))
     frame=pd.DataFrame(output).set_index('time');fills=pd.DataFrame(account.fills)

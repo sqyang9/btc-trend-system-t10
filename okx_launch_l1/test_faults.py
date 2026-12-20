@@ -124,8 +124,10 @@ class ExecutionFaults(Base):
  def test_cancel_ack_not_confirmation(self):
   self.buy('S2');self.api.cancel_ack_only=True
   with self.assertRaises(RuntimeError):self.e.submit('S2','sell',.001,'sell',0)
-  self.assertAlmostEqual(self.s.position('S2')['qty'],.001)
- def test_partial_reduce_stop_sized_before_sell(self):
+  # Filled reduction must remain booked even when residual stop cancellation fails.
+  self.assertAlmostEqual(self.s.position('S2')['qty'],0)
+  with self.assertRaises(RuntimeError):self.e.p.assert_covered()
+ def test_partial_reduce_stop_sized_after_fill(self):
   self.buy('S2',.002);self.e.submit('S2','sell',.001,'reduce',0);self.assertAlmostEqual(self.e.p.covered('S2'),.001);self.assertAlmostEqual(self.s.position('S2')['qty'],.001)
  def test_full_reduce_cancels_stop(self):
   self.buy('S1');self.e.submit('S1','sell',.001,'close',0);self.assertEqual(self.e.p.covered('S1'),0);self.assertAlmostEqual(self.api.qty,0)

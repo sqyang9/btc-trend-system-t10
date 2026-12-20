@@ -3,6 +3,27 @@ import json
 from .common import ROOT,sha,VARIANT,REVISION
 CONTRACT='project_governance/OKX_RELEASE_CONTRACT_20261218_T10.json'
 def verify(root=ROOT):
+ """Local review identity. Never issue an exchange execution contract."""
+ manifest_path=root/'local_manifest.json'
+ manifest=json.loads(manifest_path.read_text())
+ if manifest.get('mode')!='OFFLINE_REVIEW_ONLY' or manifest['revision']!=REVISION:
+  raise RuntimeError('invalid review manifest')
+ for name,digest in manifest['files'].items():
+  path=root/name
+  if path.is_symlink() or not path.resolve().is_relative_to(root.resolve()) or sha(path)!=digest:
+   raise RuntimeError('candidate source mismatch: '+name)
+ for path in root.rglob('*.py'):
+  rel=path.relative_to(root)
+  if rel.parts[0] not in {'.venv','venv','.git','runs','data','restored'} and rel.as_posix() not in manifest['files']:
+   raise RuntimeError('unlisted module: '+rel.as_posix())
+ original=json.loads((root/CONTRACT).read_text())
+ if sha(root/CONTRACT)!=manifest['upstream_contract_sha256'] or original['parameters']!=json.loads((root/'project_governance/AUDITED_ENHANCED_CONTRACT_20261001_E2.json').read_text())['parameters']:
+  raise RuntimeError('strategy contract mismatch')
+ return dict(verified=True,variant=VARIANT,revision=REVISION,contract_sha256=sha(manifest_path),
+             source_files=len(manifest['files']),mode='OFFLINE_REVIEW_ONLY',execution_allowed=False)
+
+def verify_original_release(root):
+ """Only for an unmodified upstream release tree, never used to authorize this copy."""
  p=root/CONTRACT;m=json.loads(p.read_text())
  if m['variant']!=VARIANT or m['revision']!=REVISION:raise RuntimeError('launch identity mismatch')
  for rel,h in m['files'].items():

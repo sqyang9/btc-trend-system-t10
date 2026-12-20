@@ -87,7 +87,9 @@ CREATE TABLE IF NOT EXISTS journal(seq INTEGER PRIMARY KEY AUTOINCREMENT,at TEXT
     elif signed>0 and state.get('origin_cid')==cid:state['entry_price']=cost/qty
     if new<=1e-12:state={}
     self.db.execute('INSERT OR REPLACE INTO positions VALUES(?,?,?,?)',(row['leg'],max(0.,new),basis,canonical(state)))
-    self.event('actual_fill',{'cid':cid,'leg':row['leg'],'signed_base_qty':signed,'delta_cost':dc,'signed_fee_cost':df,'realized_gross':0. if signed>0 else dq*0+(dc-dq*pos['basis'])})
+    reference=intent.get('reference_price')
+    slip=(dc/dq/reference-1)*10000*(1 if signed>0 else -1) if reference else None
+    self.event('actual_fill',{'reference_price':reference,'adverse_slippage_bps':slip,'cid':cid,'leg':row['leg'],'signed_base_qty':signed,'delta_cost':dc,'signed_fee_cost':df,'realized_gross':0. if signed>0 else dq*0+(dc-dq*pos['basis'])})
    elif abs(df)>1e-12:self.event('actual_fee_adjustment',{'cid':cid,'signed_fee_cost':df})
    self.db.execute('UPDATE orders SET status=?,filled=?,cost=?,fee=?,ord_id=? WHERE cid=?',(status,qty,cost,fee,snap.get('ord_id',row['ord_id']),cid));self.db.commit()
   except BaseException:self.db.rollback();raise

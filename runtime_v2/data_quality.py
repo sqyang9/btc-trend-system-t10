@@ -33,7 +33,7 @@ def inspect_bars(frame,minutes,now=None,window_days=180,minimum_days=0):
     if ((vals[["open","high","low","close"]]<=0).any(axis=1)|(vals.volume<0)|
         (vals.low>vals[["open","close"]].min(axis=1))|
         (vals.high<vals[["open","close"]].max(axis=1))|(vals.low>vals.high)).any():reasons.append("invalid_ohlcv")
-    recent=d[d.timestamp>=now-pd.Timedelta(days=window_days)].sort_values("timestamp")
+    recent=d if window_days is None else d[d.timestamp>=now-pd.Timedelta(days=window_days)].sort_values("timestamp")
     dif=recent.timestamp.diff().dropna()
     gaps=int((dif>step).sum())
     if gaps:reasons.append("gap_in_window")

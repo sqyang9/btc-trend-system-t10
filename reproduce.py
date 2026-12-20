@@ -20,11 +20,8 @@ def sha(path):
 
 
 def verify_sources():
-    manifest = json.loads((ROOT / 'source_manifest.json').read_text())
-    for name, digest in manifest['verbatim_files'].items():
-        if sha(ROOT / name) != digest:
-            raise RuntimeError(f'Source digest mismatch: {name}')
-    return manifest
+    from okx_launch_l1.provenance import verify
+    return verify(ROOT)
 
 
 def prohibit_network(*args, **kwargs):
@@ -97,6 +94,27 @@ def api_account(adapter):
     return {'equity': adapter.equity, 'base_qty': adapter.qty}
 
 
+def read_funding(path, hours, start, end):
+    """Explicit fixed UTC calendar only. Never fabricate absent settlements."""
+    import pandas as pd
+    import numpy as np
+    if hours not in (1, 2, 4, 8):
+        raise ValueError("supply a fixed UTC funding interval")
+    raw = pd.read_csv(path, usecols=["timestamp", "rate", "mark"])
+    if raw.empty or any(pd.Timestamp(x).tzinfo is None for x in raw.timestamp):
+        raise ValueError("timezone-aware funding timestamps required")
+    raw.timestamp = pd.to_datetime(raw.timestamp, utc=True)
+    for name in ["rate","mark"]:
+        raw[name] = pd.to_numeric(raw[name], errors="raise")
+    if not np.isfinite(raw[["rate","mark"]]).all().all() or (raw.mark <= 0).any():
+        raise ValueError("invalid rate or settlement mark")
+    freq = f"{hours}h"
+    expected = pd.date_range(start.ceil(freq),end.floor(freq),freq=freq)
+    if expected.empty or not pd.DatetimeIndex(raw.timestamp).equals(expected):
+        raise ValueError("funding calendar missing, duplicate, unordered or outside replay")
+    return raw
+
+
 def replay(args):
     import pandas as pd
     from okx_launch_l1.signals import load, produce
@@ -138,7 +156,16 @@ def replay(args):
         signal = produce(folder, out, now=as_of, force=True)
         with gap_aware_execution():
             model = strategy.build_bundle(bars5, bars4, ADOPTED_POSTURE)
+        if args.funding_csv:
+            timeline = pd.DatetimeIndex(model['index'])
+            model['funding_events'] = read_funding(args.funding_csv, args.funding_hours, timeline[0],timeline[-1]+pd.Timedelta(hours=4))
+        elif args.funding_hours:
+            raise ValueError('missing funding CSV')
         result = ledger.replay(model, ADOPTED_POSTURE, risk_policy=False)
+        if args.funding_csv:
+            if len(result['funding_events']) != len(model['funding_events']):
+                raise RuntimeError('unused settlement events')
+            pd.DataFrame(result['funding_events']).to_csv(out/'funding_events.csv',index=False)
     result['frame'].to_csv(out / 'equity_4h.csv')
     result['fills'].to_csv(out / 'model_fills.csv', index=False)
     trace = pd.DataFrame({
@@ -157,7 +184,23 @@ def replay(args):
         'model_max_drawdown_pct': float((equity / equity.cummax() - 1).min() * 100),
         'funding_status': result['funding_status'], 'margin_status': result['margin_status']
     }
+    if args.funding_csv:
+        summary.update(funding_sha256=sha(args.funding_csv),funding_hours=args.funding_hours,
+                       funding_count=len(result['funding_events']),funding_cost=sum(x['cost'] for x in result['funding_events']))
     save_json(out / 'summary.json', summary)
+    reference = json.loads((ROOT/'local_manifest.json').read_text())['golden']
+    case = reference.get(digest)
+    if case and not args.funding_csv and summary['as_of_utc']==case['as_of_utc']:
+        for key in ('fills','bars_4h','bars_5m','core_target','initial_equity','funding_status'):
+            if summary[key] != case[key]:
+                raise RuntimeError(f'Golden output mismatch: {key}')
+        for key in ('final_model_equity','model_max_drawdown_pct'):
+            if abs(summary[key]-case[key]) > 1e-6:
+                raise RuntimeError(f'Golden numeric mismatch: {key}')
+    elif args.demo and not args.funding_csv and not args.as_of:
+        raise RuntimeError('Unexpected synthetic history digest')
+    save_json(out/'verification.json',dict(candidate=source['contract_sha256'],risk_policy=False,
+              golden_checked=bool(case and not args.funding_csv and summary['as_of_utc']==case['as_of_utc'])))
     print(json.dumps(summary, indent=2))
 
 
@@ -188,6 +231,8 @@ def main():
     inputs = run.add_mutually_exclusive_group(required=True)
     inputs.add_argument('--demo', action='store_true')
     inputs.add_argument('--csv', type=Path)
+    run.add_argument('--funding-csv', type=Path)
+    run.add_argument('--funding-hours', type=int, choices=[1,2,4,8])
     run.add_argument('--as-of')
     run.add_argument('--expect-sha256')
     run.add_argument('--out', required=True, type=Path)

@@ -1,21 +1,28 @@
-# BTC 趋势系统 T10
+# T10 本地审计候选
 
-BTC-USDT-SWAP 的 4 小时 Core、S1、S2 策略。代码来自服务器实际运行的 T10 发布版。用于本地计算信号、回测和演练风控，可使用合成行情或自备 OKX 5 分钟 CSV。复现入口使用模拟账户，通过进程内模拟成交验证订单和保护单。
+本目录为离线评审副本，禁止私有传输和工作进程启动。上游为 b9bd714。原发布契约与 source_manifest.json 仅作来源证据。当前代码由 local_manifest.json 校验，不能沿用原授权。不要覆盖运行目录或导入真实账本。
 
-## 安装
+## 离线验证
 
-使用 Python 3.13 和 macOS、Linux 或 Windows WSL。推荐新建虚拟环境。
+使用 Python 3.13.7 和 requirements.txt 锁定的依赖。在本目录执行以下命令，输出目录必须全新。
 
 ```bash
-git clone https://github.com/sqyang9/btc-trend-system-t10.git
-cd btc-trend-system-t10
-python3.13 -m venv .venv
-.venv/bin/python -m pip install --only-binary=:all: -r requirements.txt
-.venv/bin/python -B reproduce.py test
-.venv/bin/python -B reproduce.py replay --demo --out runs/demo
+python -B reproduce.py test
+python -B reproduce.py replay --demo --out runs/demo
 ```
 
-安装依赖后，测试和回放可离线运行，无需 API 密钥。每次回放用一个新的 `--out` 目录，避免覆盖历史结果。
+标准合成样例应有 2,189 根 4h、1,632 笔模型成交，模型期末权益 12,508.987935844738。合成样例与配套行情摘要命中时核验黄金输出，数值绝对误差上限 0.000001，见 verification.json。
+
+历史模型初始权益 10,000，risk_policy=False。模型不模拟本批 IOC、故障、盘中 3.10x 停机和真实撮合。可在 replay 命令中同时加 --funding-csv 和 --funding-hours，CSV 列为 timestamp,rate,mark，时间带 UTC 时区，费率用小数，标记价为结算时价格。按固定 1、2、4 或 8 小时 UTC 网格提供从首根完整 4h 开始到末根结束的所有结算点。变频结算须另做时间表核验。缺少输入时不会推测或填零。合成行情与自备行情均为本地输入，不随代码分发真实行情。
+
+## 执行候选边界
+
+- BTC 4h 信号与 E2 参数保持不变。3% 日损、25% 回撤仅预警，超过 3x 减仓、超过 3.10x 持久停机。Core 保持原设计，无原生止损。
+- 收盘后 300 秒内才允许策略增加敞口。买入 IOC 限价为该计划首次参考价上浮 10bp，退出为只减仓市价。价格保护是待评估的试值。真实 IOC 附带止损组合和并发成交均未验收。
+- 暂停只减仓。恢复请求绑定本次暂停，60 秒内经授权及健康核对生效。停机永不自动清除。结果不明订单进入 REVIEW 后继续回查，同腿未知卖单不可重复发出。无法确认订单、账本不一致或保护状态未知时须人工核对，不得按已平仓处理。
+- 独立监控模块 okx_launch_l1.watchdog 可读取隔离模拟状态目录，单次检查返回 0 表示正常，1 表示告警，2 表示本机投递失败。没有部署、手机通知或定时任务。连续失效 900 秒后持久暂停；不会因数据中断而擅自全平。
+- 停机后先确认交易所实际持仓、普通挂单、保护子单、成交和账单，核对持仓所属、账户绑定与新授权。处理所有差异后另建批次评审。严禁清空旧状态重启、恢复过时仓位或直接复用原批次。备份只供核对，保留于私有状态区。
+- 止损以信号收盘为初始参考，按实际成交锚点收紧。成交所在的未完整 5m 不回填成交前高点。历史模型与实际成交轨迹可能不同。
 
 ## 使用实际行情
 
@@ -26,12 +33,6 @@ python3.13 -m venv .venv
 ```
 
 增加 `--as-of 2026-12-19T03:30:00Z` 固定数据截止时间，并用 `--expect-sha256 <CSV摘要>` 验证输入。省略截止时刻时，使用文件最后一根 5 分钟 K 线的收盘时刻。公共行情原始文件可从个人备份提取，固定摘要见 `source_manifest.json`。也可从允许使用的数据来源获取 CSV。OKX 提供官方历史行情下载及历史 K 线接口。 [历史行情](https://www.okx.com/historical-data) · [接口文档](https://www.okx.com/docs-v5/en/)
-
-将自备 CSV 命名为 `btc_usdt_swap_5m.csv` 放进 `data/`，即可用原 T10 数据层增量更新。更新需要联网，命令只读取公开 5 分钟行情。更新前请另存希望逐字节保留的行情版本。
-
-```bash
-.venv/bin/python -B reproduce.py refresh --data-dir data
-```
 
 ## 复现内容
 
@@ -45,11 +46,3 @@ python3.13 -m venv .venv
 
 T10 将 3% 日损和 25% 峰值回撤记作状态预警，超过 3 倍按 S2、S1、Core 顺序减仓，超过 3.10 倍触发持久停机。模拟同时核验分腿保护单覆盖。历史账本沿用 E3 的 5 分钟执行口径，实时 T10 风控由独立模拟场景及回归测试复现。历史资金费缺失时，明示为未计入。权益、成交和回撤为模型输出。
 
-`source_manifest.json` 列出保持原字节的源码和上游发布摘要，复现入口在运行前校验。运行说明、虚拟环境依赖、离线入口及模拟合约规格是公开复现补充件。完整服务器发布目录、原始 K 线、真实状态及账户文件由本地独立备份管理。
-
-如果持有与此版本配套的个人备份，可以用同一份行情逐字节复现。将压缩包从原电脑私下复制到目标电脑并执行以下命令。
-
-```bash
-.venv/bin/python -B extract_backup.py /path/to/hk-strategies-complete.tar.gz restored --market-only
-.venv/bin/python -B reproduce.py replay --csv restored/market/btc_usdt_swap_5m.csv --expect-sha256 eee3c939da12e0e99620b9dfee96f3526df6d623099e12d7c6448044c2d4c9f9 --out runs/hk-snapshot
-```

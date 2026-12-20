@@ -20,7 +20,8 @@ T7 makes that recovery explicit and auditable:
 The carry-over is deliberately NOT a silent resume: it requires an armed, un-killed
 cohort, an operator --acknowledge, and refuses a second application.
 """
-import json, hashlib
+import json, hashlib, datetime, os
+from .common import REVISION, utc, canonical
 from pathlib import Path
 
 from .common import atomic, iso, finite, LEGS
@@ -33,7 +34,8 @@ SNAPSHOT_SCHEMA = 'cohort_carry_over_v1'
 
 def load_snapshot(path):
     p = Path(path)
-    doc = json.loads(p.read_text())
+    raw=p.read_bytes()
+    doc = json.loads(raw)
     if doc.get('schema') != SNAPSHOT_SCHEMA:
         raise ValueError('unsupported carry-over snapshot schema: %r' % doc.get('schema'))
     legs = doc.get('legs') or []
@@ -43,7 +45,7 @@ def load_snapshot(path):
         if row.get('leg') not in LEGS:
             raise ValueError('invalid carry-over leg: %r' % row.get('leg'))
         finite(row.get('qty'), True)
-    doc['_sha256'] = hashlib.sha256(p.read_bytes()).hexdigest()
+    doc['_sha256'] = hashlib.sha256(raw).hexdigest()
     doc['_path'] = str(p)
     return doc
 
@@ -68,14 +70,45 @@ def apply(engine, snapshot, mark, signal=None):
     s = engine.s
     if s.meta('kill_reasons', []):
         raise PermissionError('carry-over requires an un-killed cohort')
-    if s.meta('carry_over_applied_at'):
+    if s.meta('carry_over_applied_at') or s.meta('carry_over_claim'):
         raise PermissionError('carry-over was already applied to this cohort; refusing a second application')
-    if not s.meta('entry_enabled', False):
+    if engine.paused() or not engine.b.api.allow_mutation:
         raise PermissionError('cohort is not armed/entry-enabled')
-    for row in snapshot['legs']:
-        finite(row.get('qty'), True)
-
+    from .engine import signal_fresh
+    from .signals import parameters
     src = snapshot.get('source') or {}
+    now=utc()
+    def age(v):return (now-datetime.datetime.fromisoformat(v)).total_seconds()
+    if (snapshot.get('schema')!=SNAPSHOT_SCHEMA or not src.get('cohort') or src['cohort']==s.meta('cohort')
+        or not src.get('kill_reasons') or src.get('revision')!=REVISION
+        or not s.meta('account_binding') or src.get('account_binding')!=s.meta('account_binding')
+        or not 0<=age(src['kill_at'])<=300 or not signal_fresh(signal,now)
+        or src.get('signal_at')!=signal['signal_at'] or not 0<=age(signal['signal_at'])<=300
+        or signal.get('parameter_sha256')!=hashlib.sha256(canonical(parameters()).encode()).hexdigest()):
+        raise PermissionError('stale, mismatched or unbound snapshot')
+    if s.pending() or s.active_algos() or s.quantity() or engine.b.exit_quantity() or any(engine.b.pending_inventory()):
+        raise PermissionError('carry-over requires verified flat inventory')
+    seen=set()
+    for row in snapshot['legs']:
+        leg=row['leg']
+        if leg not in LEGS or leg in seen or not row.get('origin_cid'):raise ValueError('invalid or duplicate snapshot leg')
+        seen.add(leg)
+        finite(row['qty'],True);finite(row['entry_price'],True)
+        if age(row['entry_time'])<0:raise ValueError('future entry')
+        if leg=='Core' and signal['core_target']<=0:raise PermissionError('Core exit in force')
+        if leg!='Core':
+            finite(row['entry_atr'],True)
+            if not finite(row['initial_stop'],True)<=finite(row['snapshot_stop'],True)<mark:raise PermissionError('invalid or crossed snapshot stop')
+    if not seen:raise ValueError('empty snapshot')
+    # One source cohort per account, shared by sibling state directories.
+    key=hashlib.sha256(canonical([src['account_binding'],src['cohort']]).encode()).hexdigest()
+    root=Path(engine.cfg['state_dir']).parent/'carry_claims'
+    root.mkdir(mode=0o700,parents=True,exist_ok=True)
+    try:
+        with (root/key).open('x') as f:
+            f.write(s.meta('cohort'));f.flush();os.fsync(f.fileno())
+    except FileExistsError:raise PermissionError('source cohort already claimed') from None
+    with s.db:s.set('carry_over_claim',key);s.event('carry_claim',{'key':key})
     summary = {'carry_over': True, 'snapshot_sha256': snapshot.get('_sha256'), 'source': src, 'legs': [], 'orders': 0}
     total_before = s.quantity() * mark
     for row in snapshot['legs']:
@@ -104,6 +137,7 @@ def apply(engine, snapshot, mark, signal=None):
                 st = None
                 stop = None
             generation = s.db.execute('SELECT count(*) FROM orders').fetchone()[0]
+            if not 0<=(utc()-datetime.datetime.fromisoformat(signal['signal_at'])).total_seconds()<=300:raise PermissionError('carry window expired')
             cid = engine.submit(leg, side, q, 'carry-over-' + str(src.get('cohort')), generation,
                                 state=st, stop=stop, reason='carry_over')
             if cid is None:
