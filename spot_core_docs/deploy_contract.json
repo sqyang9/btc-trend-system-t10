@@ -1,0 +1,42 @@
+{
+ "contract": "t10-schemeA-deploy-base",
+ "generated_at_utc": "2026-12-20T15:32:30+00:00",
+ "base": "deploy-base/ (github-branch codex/t10-offline-audit-20261220 copy + spot_core_overlay)",
+ "files": 139,
+ "manifest_file": "deploy_manifest.json",
+ "manifest_sha256": "dc1efb5fdf61215f99042b2c8540f1d58b0a5d9460f2dfa15c46e938421c0c7a",
+ "execution_allowed": false,
+ "authorization": "opening execution requires endu review of this new contract; do not flip the flag without that review",
+ "scheme": {
+  "signal": "single 4H frozen (no parameter/signal change)",
+  "core_leg": "spot BTC",
+  "s_legs": "USDT perp, BTC collateral (unified margin, unverified)",
+  "trim_x": 2.95,
+  "kill_x": 3.1,
+  "staleness_grading": "1 cycle no new entries -> 3 cycles cut S + Core<=0.5 -> 6 cycles flat",
+  "margin_anchor": {
+   "formula": "S cap = min(2.0x equity, k*(spot*(1-haircut)+reserved_cash))",
+   "k_default": 2.0,
+   "haircut_default": 0.1,
+   "params_unverified": true,
+   "note": "defaults are placeholders; replace with OKX unified-margin rules + demo measurements before contract takes effect"
+  },
+  "spot_rebalance_band_x_default": 0.02,
+  "dust_notional_default_usdt": 25,
+  "discipline": "daily -3% record only; drawdown -40% manual review; no phone alerts"
+ },
+ "replay_anchor_in_sample_relative_only": {
+  "spot_trim_no_anchor_no_band": "226.08x / DD -53.1% / Sharpe 1.35",
+  "schemeA_overlay_band2_anchor_reserved0": "185.4x / DD -51.3% / Sharpe 1.33",
+  "schemeA_overlay_band2_anchor_reserved10pct_equity": "203.4x / DD -52.0% / Sharpe 1.34",
+  "report": "deploy_base_replay_report.md"
+ },
+ "pending_before_any_deployment": [
+  "endu review of this contract (execution_allowed stays False until then)",
+  "demo validation 8 items (demo_validation.py, awaiting endu demo key)",
+  "margin anchor k/haircut/reserved-cash amount verified via OKX rules + demo",
+  "engine/broker wiring of overlay + spot channel + fault-injection tests",
+  "IOC behaviour change decision",
+  "stop-window cohort swap with this manifest hash verified on target"
+ ]
+}

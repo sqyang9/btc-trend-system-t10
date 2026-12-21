@@ -5,6 +5,7 @@
   "files": {
     ".gitattributes": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
     ".gitignore": "f448bbb09bcb25a2a892b1d77a8de4d524b0669a7a44f966ad55c4aeeaa732a8",
+    "DISCIPLINE.md": "398bbbb43a40c9847a2c6620c5b77597abea2ec2dec27d59eb5875049018f244",
     "README.md": "177975976e9647ffe611e5eae5bdb951988f5f5e7acc7c906ed717e1a482cdad",
     "canonical_market_data.py": "327416f0aaf525fda0acc8848819d54c23ca8659d88ebe469b7ceb09fc289a3b",
     "cloud_okx_l1/dashboard.html": "032e66f6c14e79f14278c1a21bcbfbcdb78c46b2d467b1f0e5b42b4a9f66b447",
@@ -49,12 +50,14 @@
     "okx_launch_l1/retention.py": "eb3f5e19ef07d95d2ecb0d4e3dad23a23ea28ba5e554bf22cf4189f6d0466e9e",
     "okx_launch_l1/signals.py": "559b87bfca3f9c9ef0aa71079cab90e94405f769ad449edb71aa8879447d970e",
     "okx_launch_l1/soak.py": "baadda2752a2f4f2e8ad705573f9ba8852979684a04df139acdd8bcd556edd2b",
+    "okx_launch_l1/spot_core_overlay.py": "2b5e0d5960c5fd675afa8f3786d6f4d9a8618d310eb0f43d62c590810255156a",
     "okx_launch_l1/status_server.py": "0acb08a0a21bdb401887b59b0d3747b987262f2c8a050449df1a7b8c73be4b06",
     "okx_launch_l1/stop_probe.py": "e1406448d76faabb32466bc196f2d78dfdc6405ccf52a5dc8f8fd37285543d46",
     "okx_launch_l1/store.py": "eef34e2b36d724c0d1b5ded1e27c6f1ed4ce74794837f7d3fc5bb46ea1f0b1c1",
     "okx_launch_l1/test_acceptance.py": "323dd16b81cfbe3764f617d642954644d109b6319e0115c4c7f1233f7d531ee0",
     "okx_launch_l1/test_faults.py": "57f54c869d89292fc2ac974cca1d21dbd10fa38459d5634b38bd28e07c6f5f08",
     "okx_launch_l1/test_local.py": "de071f3694998e5a26106ed802fde7a7689d639c519f79a7f7975395e3a29029",
+    "okx_launch_l1/test_spot_core_overlay.py": "ef38368f83f7b4875f2b433ba485e63eb1394b56db11c841f405de7169d5a441",
     "okx_launch_l1/test_t10.py": "ea9b6a71f629e2a9594f444b3c7104ab78ba25d553452d37e223a7b6ed754935",
     "okx_launch_l1/test_t4_fixes.py": "67203821d5b7fba52cee792028d72bb2fb72ccd0ecf981923fb2f96ceaa04094",
     "okx_launch_l1/test_t6_fixes.py": "9f94f9b95826545053af93f315e803e370c7fa75fb3b4d858b63d64c5dd99a6e",
@@ -140,6 +143,7 @@
     "volatility_background.py": "068b5ee9c1453cef660fa3e038721a30fe6f2f7549799daebf580e461d107205"
   },
   "changed_from_verbatim": [
+    "DISCIPLINE.md",
     "okx_launch_l1/api.py",
     "okx_launch_l1/broker.py",
     "okx_launch_l1/carryover.py",
@@ -150,10 +154,12 @@
     "okx_launch_l1/provenance.py",
     "okx_launch_l1/signals.py",
     "okx_launch_l1/soak.py",
+    "okx_launch_l1/spot_core_overlay.py",
     "okx_launch_l1/status_server.py",
     "okx_launch_l1/store.py",
     "okx_launch_l1/test_acceptance.py",
     "okx_launch_l1/test_faults.py",
+    "okx_launch_l1/test_spot_core_overlay.py",
     "okx_launch_l1/test_t7_carryover.py",
     "runtime_enhanced/ledger.py",
     "runtime_v2/data_quality.py"
