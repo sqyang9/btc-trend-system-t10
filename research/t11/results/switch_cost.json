@@ -1,0 +1,17 @@
+{
+  "years": 6.936344969199179,
+  "to_swap": 96,
+  "back_spot": 95,
+  "switch": {
+    "annual_extra_cost_pct": 7.7749881586737795,
+    "annual_saved_funding_pct": 4.269900088809947,
+    "annual_net_pct": -3.5050880698638323,
+    "break_even_8h_pct": 0.018208829239469926
+  },
+  "hold": {
+    "annual_extra_cost_pct": 1.6723505032563675,
+    "annual_saved_funding_pct": 2.3978767021906453,
+    "annual_net_pct": 0.7255261989342777,
+    "break_even_8h_pct": 0.0069742973094844545
+  }
+}

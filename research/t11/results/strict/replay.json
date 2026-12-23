@@ -1,0 +1,118 @@
+[
+  {
+    "mode": "inverse",
+    "stress": 0.1,
+    "reserve_ratio": 0.05,
+    "simulation_only": true,
+    "rate_per_8h": 0.0,
+    "start": 1000.0,
+    "end": 72880.39,
+    "min_cash": 50.0,
+    "max_drawdown_pct": -61.59,
+    "max_delta_before_guard": 2.61158,
+    "fees": 16312.59,
+    "funding": 0.0,
+    "halt_at": null,
+    "blocked_by_core": {
+      "S1": 6,
+      "S2": 3
+    },
+    "counts": {
+      "spot_first": 138,
+      "add": 2384,
+      "signal_reduce": 1880,
+      "dynamic_trim": 712,
+      "resize": 139,
+      "exit_last": 54,
+      "core_forced_windows": 1,
+      "exit_first": 1
+    }
+  },
+  {
+    "mode": "inverse",
+    "stress": 0.1,
+    "reserve_ratio": 0.05,
+    "simulation_only": true,
+    "rate_per_8h": 0.0001,
+    "start": 1000.0,
+    "end": 56168.73,
+    "min_cash": 50.0,
+    "max_drawdown_pct": -62.39,
+    "max_delta_before_guard": 2.62108,
+    "fees": 13374.37,
+    "funding": 6679.39,
+    "halt_at": null,
+    "blocked_by_core": {
+      "S1": 6,
+      "S2": 3
+    },
+    "counts": {
+      "spot_first": 139,
+      "add": 2392,
+      "signal_reduce": 1856,
+      "dynamic_trim": 695,
+      "resize": 138,
+      "exit_last": 54,
+      "core_forced_windows": 1,
+      "exit_first": 1
+    }
+  },
+  {
+    "mode": "linear",
+    "stress": 0.1,
+    "reserve_ratio": 0.22,
+    "simulation_only": true,
+    "rate_per_8h": 0.0,
+    "start": 1000.0,
+    "end": 43786.28,
+    "min_cash": 215.83,
+    "max_drawdown_pct": -56.51,
+    "max_delta_before_guard": 2.34559,
+    "fees": 8448.83,
+    "funding": 0.0,
+    "halt_at": null,
+    "blocked_by_core": {
+      "S1": 6,
+      "S2": 3
+    },
+    "counts": {
+      "spot_first": 320,
+      "add": 2388,
+      "signal_reduce": 2349,
+      "dynamic_trim": 356,
+      "resize": 169,
+      "exit_last": 54,
+      "core_forced_windows": 1,
+      "exit_first": 1
+    }
+  },
+  {
+    "mode": "linear",
+    "stress": 0.1,
+    "reserve_ratio": 0.22,
+    "simulation_only": true,
+    "rate_per_8h": 0.0001,
+    "start": 1000.0,
+    "end": 35594.46,
+    "min_cash": 214.79,
+    "max_drawdown_pct": -57.43,
+    "max_delta_before_guard": 2.34532,
+    "fees": 7304.25,
+    "funding": 4292.19,
+    "halt_at": null,
+    "blocked_by_core": {
+      "S1": 6,
+      "S2": 3
+    },
+    "counts": {
+      "spot_first": 314,
+      "add": 2373,
+      "signal_reduce": 2288,
+      "dynamic_trim": 355,
+      "resize": 171,
+      "exit_last": 54,
+      "core_forced_windows": 1,
+      "exit_first": 1
+    }
+  }
+]

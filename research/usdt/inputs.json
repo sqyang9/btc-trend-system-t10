@@ -1,0 +1,40 @@
+{
+  "source": {
+    "verified": true,
+    "variant": "enhanced_mainline_202605",
+    "revision": "okx_live_trial_1000_T10R1",
+    "contract_sha256": "c60cb1da38557cb2a5c70034db19b1e8e983d0705ec94c945193dd9ba7b56bb0",
+    "source_files": 163,
+    "min_equity_usdt": 940.0,
+    "risk": {
+      "daily_loss_3pct": "warning",
+      "drawdown_25pct": "warning",
+      "emergency": "persistent kill >3.10x",
+      "exposure_trim": "above 3x to 3x each cycle, reduce only, S2 S1 Core",
+      "persistent_kill": "no auto-reset"
+    }
+  },
+  "market": "0717708ba084643b3d70f691a33c69ddca84497e46808e23a63b7ead440e320a",
+  "start": "2019-12-16 08:00:00+00:00",
+  "end": "2026-11-22 20:00:00+00:00",
+  "bars": 729648,
+  "cycles": 15201,
+  "meta": {
+    "S1": {
+      "break_even_after_atr": 1000000000.0,
+      "trail_activate_atr": 2.5,
+      "trail_atr_mult": 5.0,
+      "use_swing_trail": false
+    },
+    "S2": {
+      "break_even_after_atr": 1000000000.0,
+      "trail_activate_atr": 1.4,
+      "trail_atr_mult": 3.6,
+      "use_swing_trail": true
+    }
+  },
+  "closed": "0e9181d0889f1f7cc760f7b6020f458e847284277eae7b77a0999a20ab7e819a",
+  "ohlc": "86c70a6a0d34e3b36f38c1c97c53d78b032b190684d812e0f598c09f48a475af",
+  "numpy": "2.4.0",
+  "pandas": "2.3.3"
+}

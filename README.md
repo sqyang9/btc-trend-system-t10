@@ -1,3 +1,9 @@
+# T10R1 后续研究归档
+
+[研究说明、结果与复现步骤](research/README.md) · [全 USDT 永续八组对照](research/usdt/results/comparison.html) · [现货与合约双路径仿真](research/t11/results/T11.html)
+
+截至 2026-12-23。仅供离线研究，沿用原交易规则。图表请下载后在浏览器中打开。
+
 # T10 本地审计候选
 
 本目录为离线评审副本，禁止私有传输和工作进程启动。上游为 b9bd714。原发布契约与 source_manifest.json 仅作来源证据。当前代码由 local_manifest.json 校验，不能沿用原授权。不要覆盖运行目录或导入真实账本。

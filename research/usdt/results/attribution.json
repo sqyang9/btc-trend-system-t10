@@ -1,0 +1,90 @@
+[
+  {
+    "tag": "A",
+    "UTC": "2020-04-18T16:00:00+00:00",
+    "action": "blocked",
+    "leg": "S1",
+    "relative_terminal_pct": -16.182450215326227,
+    "mdd": -55.341344565541405
+  },
+  {
+    "tag": "A",
+    "UTC": "2020-04-22T16:00:00+00:00",
+    "action": "blocked",
+    "leg": "S2",
+    "relative_terminal_pct": -7.642957441214405,
+    "mdd": -55.34307189244137
+  },
+  {
+    "tag": "A",
+    "UTC": "2022-03-18T20:00:00+00:00",
+    "action": "blocked",
+    "leg": "S1",
+    "relative_terminal_pct": -7.910578080887309,
+    "mdd": -58.8749092804294
+  },
+  {
+    "tag": "A",
+    "UTC": "2023-01-09T00:00:00+00:00",
+    "action": "blocked",
+    "leg": "S1",
+    "relative_terminal_pct": -25.96969230827082,
+    "mdd": -60.36011375808621
+  },
+  {
+    "tag": "A",
+    "UTC": "2023-06-20T20:00:00+00:00",
+    "action": "blocked",
+    "leg": "S1",
+    "relative_terminal_pct": -7.351314554510302,
+    "mdd": -55.343653591145795
+  },
+  {
+    "tag": "A",
+    "UTC": "2025-04-21T00:00:00+00:00",
+    "action": "blocked",
+    "leg": "S2",
+    "relative_terminal_pct": -4.770317635845844,
+    "mdd": -55.343653591145795
+  },
+  {
+    "tag": "A",
+    "UTC": "2025-04-21T04:00:00+00:00",
+    "action": "blocked",
+    "leg": "S1",
+    "relative_terminal_pct": -3.9627918200573875,
+    "mdd": -55.343653591145795
+  },
+  {
+    "tag": "A",
+    "UTC": "2026-07-20T16:00:00+00:00",
+    "action": "blocked",
+    "leg": "S1",
+    "relative_terminal_pct": 6.086091494883883,
+    "mdd": -55.343653591145795
+  },
+  {
+    "tag": "A",
+    "UTC": "2026-07-29T08:00:00+00:00",
+    "action": "blocked",
+    "leg": "S2",
+    "relative_terminal_pct": 1.633521058203602,
+    "mdd": -55.343653591145795
+  },
+  {
+    "tag": "B",
+    "UTC": "2024-06-14T16:00:00+00:00",
+    "action": "linked_exit",
+    "leg": "S1",
+    "relative_terminal_pct": 0.9929252734356853,
+    "mdd": -55.343653591145795
+  },
+  {
+    "tag": "B",
+    "UTC": "2026-07-28T04:00:00+00:00",
+    "action": "linked_exit",
+    "leg": "S1",
+    "relative_terminal_pct": 1.287485730666349,
+    "mdd": -55.343653591145795
+  }
+]

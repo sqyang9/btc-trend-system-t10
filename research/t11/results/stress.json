@@ -1,0 +1,631 @@
+[
+  {
+    "mode": "inverse",
+    "stress": 0.05,
+    "drop_pct": 3,
+    "start_x": 2.5549,
+    "gap_x": 2.684,
+    "after_x": 2.5756,
+    "equity_before_orders": 920.41,
+    "lowest_usdt": 50.0,
+    "halted": false,
+    "collateral_exhausted": false,
+    "insolvent_at_gap": false,
+    "orders": [
+      [
+        "S2",
+        "dynamic_trim"
+      ]
+    ]
+  },
+  {
+    "mode": "inverse",
+    "stress": 0.05,
+    "drop_pct": 5,
+    "start_x": 2.5549,
+    "gap_x": 2.7827,
+    "after_x": 2.5531,
+    "equity_before_orders": 869.48,
+    "lowest_usdt": 50.0,
+    "halted": false,
+    "collateral_exhausted": false,
+    "insolvent_at_gap": false,
+    "orders": [
+      [
+        "S2",
+        "dynamic_trim"
+      ]
+    ]
+  },
+  {
+    "mode": "inverse",
+    "stress": 0.05,
+    "drop_pct": 8,
+    "start_x": 2.5549,
+    "gap_x": 2.9544,
+    "after_x": 2.5768,
+    "equity_before_orders": 793.07,
+    "lowest_usdt": 50.0,
+    "halted": false,
+    "collateral_exhausted": false,
+    "insolvent_at_gap": false,
+    "orders": [
+      [
+        "S2",
+        "dynamic_trim"
+      ]
+    ]
+  },
+  {
+    "mode": "inverse",
+    "stress": 0.05,
+    "drop_pct": 10,
+    "start_x": 2.5549,
+    "gap_x": 3.0886,
+    "after_x": 2.5505,
+    "equity_before_orders": 742.14,
+    "lowest_usdt": 50.0,
+    "halted": false,
+    "collateral_exhausted": false,
+    "insolvent_at_gap": false,
+    "orders": [
+      [
+        "S2",
+        "dynamic_trim"
+      ]
+    ]
+  },
+  {
+    "mode": "inverse",
+    "stress": 0.05,
+    "drop_pct": 15,
+    "start_x": 2.5549,
+    "gap_x": 3.5212,
+    "after_x": 0.0,
+    "equity_before_orders": 614.79,
+    "lowest_usdt": 50.0,
+    "halted": true,
+    "collateral_exhausted": false,
+    "insolvent_at_gap": false,
+    "orders": [
+      [
+        "S2",
+        "exit_first"
+      ],
+      [
+        "S1",
+        "exit_first"
+      ],
+      [
+        "Core",
+        "exit_last"
+      ]
+    ]
+  },
+  {
+    "mode": "inverse",
+    "stress": 0.05,
+    "drop_pct": 25,
+    "start_x": 2.5549,
+    "gap_x": 5.3042,
+    "after_x": 0.0,
+    "equity_before_orders": 360.11,
+    "lowest_usdt": 50.0,
+    "halted": true,
+    "collateral_exhausted": false,
+    "insolvent_at_gap": false,
+    "orders": [
+      [
+        "S2",
+        "exit_first"
+      ],
+      [
+        "S1",
+        "exit_first"
+      ],
+      [
+        "Core",
+        "exit_last"
+      ]
+    ]
+  },
+  {
+    "mode": "inverse",
+    "stress": 0.05,
+    "drop_pct": 40,
+    "start_x": 2.5549,
+    "gap_x": null,
+    "after_x": null,
+    "equity_before_orders": -21.91,
+    "lowest_usdt": 50.0,
+    "halted": null,
+    "collateral_exhausted": true,
+    "insolvent_at_gap": true,
+    "orders": []
+  },
+  {
+    "mode": "linear",
+    "stress": 0.05,
+    "drop_pct": 3,
+    "start_x": 2.5367,
+    "gap_x": 2.6633,
+    "after_x": 2.1274,
+    "equity_before_orders": 920.98,
+    "lowest_usdt": 102.89,
+    "halted": false,
+    "collateral_exhausted": false,
+    "insolvent_at_gap": false,
+    "orders": [
+      [
+        "S2",
+        "dynamic_trim"
+      ],
+      [
+        "S2",
+        "dynamic_trim"
+      ]
+    ]
+  },
+  {
+    "mode": "linear",
+    "stress": 0.05,
+    "drop_pct": 5,
+    "start_x": 2.5367,
+    "gap_x": 2.7599,
+    "after_x": 1.5177,
+    "equity_before_orders": 870.41,
+    "lowest_usdt": 60.23,
+    "halted": false,
+    "collateral_exhausted": false,
+    "insolvent_at_gap": false,
+    "orders": [
+      [
+        "S2",
+        "dynamic_trim"
+      ],
+      [
+        "S1",
+        "dynamic_trim"
+      ],
+      [
+        "S1",
+        "dynamic_trim"
+      ]
+    ]
+  },
+  {
+    "mode": "linear",
+    "stress": 0.05,
+    "drop_pct": 8,
+    "start_x": 2.5367,
+    "gap_x": 2.9279,
+    "after_x": 0.88,
+    "equity_before_orders": 794.55,
+    "lowest_usdt": -15.51,
+    "halted": false,
+    "collateral_exhausted": false,
+    "insolvent_at_gap": false,
+    "orders": [
+      [
+        "S2",
+        "dynamic_trim"
+      ],
+      [
+        "S1",
+        "dynamic_trim"
+      ],
+      [
+        "Core",
+        "cash_repair"
+      ]
+    ]
+  },
+  {
+    "mode": "linear",
+    "stress": 0.05,
+    "drop_pct": 10,
+    "start_x": 2.5367,
+    "gap_x": 3.059,
+    "after_x": 0.88,
+    "equity_before_orders": 743.98,
+    "lowest_usdt": -48.47,
+    "halted": false,
+    "collateral_exhausted": false,
+    "insolvent_at_gap": false,
+    "orders": [
+      [
+        "S2",
+        "dynamic_trim"
+      ],
+      [
+        "S1",
+        "dynamic_trim"
+      ],
+      [
+        "Core",
+        "cash_repair"
+      ]
+    ]
+  },
+  {
+    "mode": "linear",
+    "stress": 0.05,
+    "drop_pct": 15,
+    "start_x": 2.5367,
+    "gap_x": 3.4805,
+    "after_x": 0.0,
+    "equity_before_orders": 617.54,
+    "lowest_usdt": -130.88,
+    "halted": true,
+    "collateral_exhausted": false,
+    "insolvent_at_gap": false,
+    "orders": [
+      [
+        "S2",
+        "exit_first"
+      ],
+      [
+        "S1",
+        "exit_first"
+      ],
+      [
+        "Core",
+        "exit_last"
+      ]
+    ]
+  },
+  {
+    "mode": "linear",
+    "stress": 0.05,
+    "drop_pct": 25,
+    "start_x": 2.5367,
+    "gap_x": 5.2006,
+    "after_x": 0.0,
+    "equity_before_orders": 364.67,
+    "lowest_usdt": -295.7,
+    "halted": true,
+    "collateral_exhausted": false,
+    "insolvent_at_gap": false,
+    "orders": [
+      [
+        "S2",
+        "exit_first"
+      ],
+      [
+        "S1",
+        "exit_first"
+      ],
+      [
+        "Core",
+        "exit_last"
+      ]
+    ]
+  },
+  {
+    "mode": "linear",
+    "stress": 0.05,
+    "drop_pct": 40,
+    "start_x": 2.5367,
+    "gap_x": null,
+    "after_x": null,
+    "equity_before_orders": -14.63,
+    "lowest_usdt": 118.99,
+    "halted": null,
+    "collateral_exhausted": true,
+    "insolvent_at_gap": true,
+    "orders": []
+  },
+  {
+    "mode": "inverse",
+    "stress": 0.1,
+    "drop_pct": 3,
+    "start_x": 2.4545,
+    "gap_x": 2.5701,
+    "after_x": 2.462,
+    "equity_before_orders": 923.52,
+    "lowest_usdt": 50.0,
+    "halted": false,
+    "collateral_exhausted": false,
+    "insolvent_at_gap": false,
+    "orders": [
+      [
+        "S2",
+        "dynamic_trim"
+      ]
+    ]
+  },
+  {
+    "mode": "inverse",
+    "stress": 0.1,
+    "drop_pct": 5,
+    "start_x": 2.4545,
+    "gap_x": 2.6579,
+    "after_x": 2.5438,
+    "equity_before_orders": 874.58,
+    "lowest_usdt": 50.0,
+    "halted": false,
+    "collateral_exhausted": false,
+    "insolvent_at_gap": false,
+    "orders": [
+      [
+        "S2",
+        "dynamic_trim"
+      ]
+    ]
+  },
+  {
+    "mode": "inverse",
+    "stress": 0.1,
+    "drop_pct": 8,
+    "start_x": 2.4545,
+    "gap_x": 2.8098,
+    "after_x": 2.5606,
+    "equity_before_orders": 801.17,
+    "lowest_usdt": 50.0,
+    "halted": false,
+    "collateral_exhausted": false,
+    "insolvent_at_gap": false,
+    "orders": [
+      [
+        "S2",
+        "dynamic_trim"
+      ]
+    ]
+  },
+  {
+    "mode": "inverse",
+    "stress": 0.1,
+    "drop_pct": 10,
+    "start_x": 2.4545,
+    "gap_x": 2.9276,
+    "after_x": 2.5294,
+    "equity_before_orders": 752.23,
+    "lowest_usdt": 50.0,
+    "halted": false,
+    "collateral_exhausted": false,
+    "insolvent_at_gap": false,
+    "orders": [
+      [
+        "S2",
+        "dynamic_trim"
+      ]
+    ]
+  },
+  {
+    "mode": "inverse",
+    "stress": 0.1,
+    "drop_pct": 15,
+    "start_x": 2.4545,
+    "gap_x": 3.302,
+    "after_x": 0.0,
+    "equity_before_orders": 629.89,
+    "lowest_usdt": 50.0,
+    "halted": true,
+    "collateral_exhausted": false,
+    "insolvent_at_gap": false,
+    "orders": [
+      [
+        "S2",
+        "exit_first"
+      ],
+      [
+        "S1",
+        "exit_first"
+      ],
+      [
+        "Core",
+        "exit_last"
+      ]
+    ]
+  },
+  {
+    "mode": "inverse",
+    "stress": 0.1,
+    "drop_pct": 25,
+    "start_x": 2.4545,
+    "gap_x": 4.7643,
+    "after_x": 0.0,
+    "equity_before_orders": 385.2,
+    "lowest_usdt": 50.0,
+    "halted": true,
+    "collateral_exhausted": false,
+    "insolvent_at_gap": false,
+    "orders": [
+      [
+        "S2",
+        "exit_first"
+      ],
+      [
+        "S1",
+        "exit_first"
+      ],
+      [
+        "Core",
+        "exit_last"
+      ]
+    ]
+  },
+  {
+    "mode": "inverse",
+    "stress": 0.1,
+    "drop_pct": 40,
+    "start_x": 2.4545,
+    "gap_x": 80.8612,
+    "after_x": null,
+    "equity_before_orders": 18.16,
+    "lowest_usdt": 50.0,
+    "halted": null,
+    "collateral_exhausted": true,
+    "insolvent_at_gap": false,
+    "orders": []
+  },
+  {
+    "mode": "linear",
+    "stress": 0.1,
+    "drop_pct": 3,
+    "start_x": 2.2652,
+    "gap_x": 2.3574,
+    "after_x": 2.2741,
+    "equity_before_orders": 929.44,
+    "lowest_usdt": 216.59,
+    "halted": false,
+    "collateral_exhausted": false,
+    "insolvent_at_gap": false,
+    "orders": [
+      [
+        "S2",
+        "dynamic_trim"
+      ]
+    ]
+  },
+  {
+    "mode": "linear",
+    "stress": 0.1,
+    "drop_pct": 5,
+    "start_x": 2.2652,
+    "gap_x": 2.4268,
+    "after_x": 2.266,
+    "equity_before_orders": 884.26,
+    "lowest_usdt": 211.38,
+    "halted": false,
+    "collateral_exhausted": false,
+    "insolvent_at_gap": false,
+    "orders": [
+      [
+        "S2",
+        "dynamic_trim"
+      ]
+    ]
+  },
+  {
+    "mode": "linear",
+    "stress": 0.1,
+    "drop_pct": 8,
+    "start_x": 2.2652,
+    "gap_x": 2.5452,
+    "after_x": 1.9605,
+    "equity_before_orders": 816.5,
+    "lowest_usdt": 176.73,
+    "halted": false,
+    "collateral_exhausted": false,
+    "insolvent_at_gap": false,
+    "orders": [
+      [
+        "S2",
+        "dynamic_trim"
+      ],
+      [
+        "S1",
+        "dynamic_trim"
+      ]
+    ]
+  },
+  {
+    "mode": "linear",
+    "stress": 0.1,
+    "drop_pct": 10,
+    "start_x": 2.2652,
+    "gap_x": 2.6357,
+    "after_x": 1.6806,
+    "equity_before_orders": 771.32,
+    "lowest_usdt": 135.89,
+    "halted": false,
+    "collateral_exhausted": false,
+    "insolvent_at_gap": false,
+    "orders": [
+      [
+        "S2",
+        "dynamic_trim"
+      ],
+      [
+        "S1",
+        "dynamic_trim"
+      ],
+      [
+        "S1",
+        "dynamic_trim"
+      ]
+    ]
+  },
+  {
+    "mode": "linear",
+    "stress": 0.1,
+    "drop_pct": 15,
+    "start_x": 2.2652,
+    "gap_x": 2.9163,
+    "after_x": 0.7799,
+    "equity_before_orders": 658.38,
+    "lowest_usdt": -5.01,
+    "halted": false,
+    "collateral_exhausted": false,
+    "insolvent_at_gap": false,
+    "orders": [
+      [
+        "S2",
+        "dynamic_trim"
+      ],
+      [
+        "S1",
+        "dynamic_trim"
+      ],
+      [
+        "Core",
+        "cash_repair"
+      ]
+    ]
+  },
+  {
+    "mode": "linear",
+    "stress": 0.1,
+    "drop_pct": 25,
+    "start_x": 2.2652,
+    "gap_x": 3.9171,
+    "after_x": 0.0,
+    "equity_before_orders": 432.5,
+    "lowest_usdt": -152.85,
+    "halted": true,
+    "collateral_exhausted": false,
+    "insolvent_at_gap": false,
+    "orders": [
+      [
+        "S2",
+        "exit_first"
+      ],
+      [
+        "S1",
+        "exit_first"
+      ],
+      [
+        "Core",
+        "exit_last"
+      ]
+    ]
+  },
+  {
+    "mode": "linear",
+    "stress": 0.1,
+    "drop_pct": 40,
+    "start_x": 2.2652,
+    "gap_x": 14.4688,
+    "after_x": 0.0,
+    "equity_before_orders": 93.67,
+    "lowest_usdt": -374.6,
+    "halted": true,
+    "collateral_exhausted": false,
+    "insolvent_at_gap": false,
+    "orders": [
+      [
+        "S2",
+        "exit_first"
+      ],
+      [
+        "S1",
+        "exit_first"
+      ],
+      [
+        "Core",
+        "exit_last"
+      ]
+    ]
+  }
+]

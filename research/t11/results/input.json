@@ -1,0 +1,13 @@
+{
+  "input_sha256": "0717708ba084643b3d70f691a33c69ddca84497e46808e23a63b7ead440e320a",
+  "source_manifest": "b97a403b5675d0ed005f51eef25a51127cfe885ceb6fed31bee7af7c58ff226d",
+  "start": "2019-12-16 08:00:00+00:00",
+  "end_exclusive": "2026-11-22 20:00:00+00:00",
+  "bars": 729648,
+  "events": 738,
+  "numpy": "2.4.0",
+  "pandas": "2.3.3",
+  "plotly": "6.7.0",
+  "signals_sha256": "d5e7d7922b8d6af710e9f0ab3f4a09e9825f6e0c3dcaeb6b38238aa218fc6e55",
+  "bars_sha256": "9f8a475078f791dfabe20a8cd3d74258995bf0f5d3caf71ba9c2eeac59e6fd5a"
+}

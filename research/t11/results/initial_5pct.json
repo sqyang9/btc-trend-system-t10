@@ -1,0 +1,110 @@
+[
+  {
+    "mode": "inverse",
+    "simulation_only": true,
+    "rate_per_8h": 0.0,
+    "start": 1000.0,
+    "end": 75664.01,
+    "min_cash": 50.0,
+    "max_drawdown_pct": -61.73,
+    "max_delta_before_guard": 2.74362,
+    "fees": 17378.37,
+    "funding": 0.0,
+    "halt_at": null,
+    "blocked_by_core": {
+      "S1": 6,
+      "S2": 3
+    },
+    "counts": {
+      "spot_first": 138,
+      "add": 2599,
+      "signal_reduce": 1907,
+      "dynamic_trim": 2305,
+      "resize": 138,
+      "exit_last": 54,
+      "core_forced_windows": 1,
+      "exit_first": 1
+    }
+  },
+  {
+    "mode": "inverse",
+    "simulation_only": true,
+    "rate_per_8h": 0.0001,
+    "start": 1000.0,
+    "end": 61461.18,
+    "min_cash": 50.0,
+    "max_drawdown_pct": -62.56,
+    "max_delta_before_guard": 2.74275,
+    "fees": 15012.82,
+    "funding": 7398.78,
+    "halt_at": null,
+    "blocked_by_core": {
+      "S1": 6,
+      "S2": 3
+    },
+    "counts": {
+      "spot_first": 137,
+      "add": 2591,
+      "signal_reduce": 1880,
+      "dynamic_trim": 2171,
+      "resize": 138,
+      "exit_last": 54,
+      "core_forced_windows": 1,
+      "exit_first": 1
+    }
+  },
+  {
+    "mode": "linear",
+    "simulation_only": true,
+    "rate_per_8h": 0.0,
+    "start": 1000.0,
+    "end": 80079.91,
+    "min_cash": -726.52,
+    "max_drawdown_pct": -61.44,
+    "max_delta_before_guard": 2.80962,
+    "fees": 17901.12,
+    "funding": 0.0,
+    "halt_at": null,
+    "blocked_by_core": {
+      "S1": 6,
+      "S2": 3
+    },
+    "counts": {
+      "spot_first": 686,
+      "add": 2675,
+      "signal_reduce": 3136,
+      "dynamic_trim": 2382,
+      "resize": 189,
+      "exit_last": 54,
+      "core_forced_windows": 1,
+      "exit_first": 1
+    }
+  },
+  {
+    "mode": "linear",
+    "simulation_only": true,
+    "rate_per_8h": 0.0001,
+    "start": 1000.0,
+    "end": 63428.86,
+    "min_cash": -660.18,
+    "max_drawdown_pct": -62.29,
+    "max_delta_before_guard": 2.81102,
+    "fees": 15405.8,
+    "funding": 8039.27,
+    "halt_at": null,
+    "blocked_by_core": {
+      "S1": 6,
+      "S2": 3
+    },
+    "counts": {
+      "spot_first": 626,
+      "add": 2749,
+      "signal_reduce": 3079,
+      "dynamic_trim": 2481,
+      "resize": 195,
+      "exit_last": 54,
+      "core_forced_windows": 1,
+      "exit_first": 1
+    }
+  }
+]
